@@ -51,11 +51,19 @@ def registry_path() -> str:
 
 
 def _safe_name(name: str) -> str:
-    """把任意名字清洗成合法的目录名"""
+    """把任意名字清洗成合法目录名（纯 ASCII，跨语言系统均可访问）。
+
+    ★ 非 ASCII 字符（中文/日文等）一律替换为 '_'：注册表里仍保留用户原始名
+    （显示用），只有落盘的 config/projects/<name> 与 output/<name> 目录名被
+    清洗。这样外国人（非 UTF-8 locale / 不支持中文路径的工具）也能正常打开。
+    """
     name = (name or "").strip()
     if not name:
         return ""
-    cleaned = "".join(c if c not in _ILLEGAL else "_" for c in name)
+    cleaned = "".join(
+        c if (c not in _ILLEGAL and ord(c) < 128) else "_"
+        for c in name
+    )
     cleaned = cleaned.strip(". ").replace(" ", "_")
     return cleaned
 
@@ -231,16 +239,16 @@ def init_active_project(settings_singleton) -> str:
 
     首次运行（没有注册表）时：
       · 若已存在全局 config/settings.ini（旧版单项目配置），把它作为
-        第一个项目的内容导入（项目名取自其中的 project_name，否则「默认项目」），
+        第一个项目的内容导入（项目名取自其中的 project_name，否则 "Default"），
         这样老用户升级后配置不丢；
-      · 否则直接建一个「默认项目」。
+      · 否则直接建一个 "Default" 项目（纯 ASCII 名，落盘目录跨语言可访问）。
     返回激活项目名。
     """
     reg = _load_registry()
 
     if not reg["projects"]:
         # 从旧版全局 settings.ini 推断第一个项目名
-        first = "默认项目"
+        first = "Default"
         legacy_ini = paths.ini_path()   # config/settings.ini
         if os.path.isfile(legacy_ini):
             try:
