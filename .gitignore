@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 运行时环境（run.bat 会提示如何重建：venv + pip install PyQt6）
+Engine/.venv/
+Engine/Programs/
+Engine/Saved/
+
+# 工具运行产物（烘焙中间区 / 打包输出 / 日志 / 回滚备份）
+UEMODPakTool/runtime/
+output/
+logs/
+*.log
+
+# 本机配置（含机器相关路径；仓库只保留 settings.example.ini）
+UEMODPakTool/config/settings.ini
+UEMODPakTool/config/projects/
+UEMODPakTool/config/projects_registry.json
+UEMODPakTool/config/profiles/
+
+# 第三方引擎二进制（EULA 限制，不随纯源码仓库分发；获取方式见 UnrealPak.NOTICE.txt）
+UEMODPakTool/UnrealPak.exe
+UEMODPakTool/app/bin/UnrealPak.exe
+*.exe
+
+# 本机打包的整包快照（非源码）
+PakTool3.zip
